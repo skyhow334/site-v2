@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>partynka.dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+<!-- ═══ SUPABASE CDN ═══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg: #0c0c10;
+  --surface: #111118;
+  --border: #1f1f2e;
+  --purple: #a855f7;
+  --cyan: #22d3ee;
+  --dim: #4b5563;
+  --text: #d1d5db;
+  --white: #f9fafb;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px
+  );
+}
+
+/* HEADER */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--border);
+  background: rgba(12,12,16,0.96);
+  backdrop-filter: blur(12px);
+}
+.header-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--white); text-decoration: none; }
+.logo em { font-style: normal; color: var(--purple); text-shadow: 0 0 12px rgba(168,85,247,0.6); }
+.logo-blink { animation: blink 1s step-end infinite; color: var(--cyan); font-size: 12px; }
+@keyframes blink { 50% { opacity: 0; } }
+nav { display: flex; gap: 6px; }
+nav a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--dim);
+  text-decoration: none;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+nav a:hover { color: var(--cyan); border-color: rgba(34,211,238,0.3); }
+nav a.active { color: var(--purple); border-color: rgba(168,85,247,0.25); }
+
+/* MAIN */
+main { max-width: 900px; margin: 0 auto; padding: 110px 32px 80px; }
+
+/* HERO */
+#hero { padding-bottom: 80px; border-bottom: 1px solid var(--border); }
+.hero-label { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); letter-spacing: 2px; margin-bottom: 32px; }
+.hero-label span { color: var(--cyan); }
+.hero-name { font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 4vw, 32px); color: var(--white); line-height: 1.7; margin-bottom: 24px; }
+.hero-name em { font-style: normal; color: var(--purple); text-shadow: 0 0 20px rgba(168,85,247,0.4); }
+.hero-sub { font-size: 22px; color: var(--dim); max-width: 520px; line-height: 1.6; margin-bottom: 40px; }
+.hero-sub span { color: var(--text); }
+.hero-links { display: flex; gap: 14px; flex-wrap: wrap; }
+.btn { font-family: 'Press Start 2P', monospace; font-size: 8px; text-decoration: none; padding: 12px 18px; border: 1px solid var(--purple); color: var(--purple); transition: all 0.15s; }
+.btn:hover { background: rgba(168,85,247,0.1); box-shadow: 0 0 16px rgba(168,85,247,0.2); }
+.btn-ghost { border-color: var(--border); color: var(--dim); }
+.btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.05); }
+
+/* SECTIONS */
+section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+section:last-child { border-bottom: none; }
+.sec-label { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); letter-spacing: 2px; margin-bottom: 40px; }
+.sec-label span { color: var(--purple); }
+
+/* PROJECTS */
+#projects-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.proj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px;
+  transition: border-color 0.2s, background 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.proj-card:hover { border-color: rgba(168,85,247,0.3); background: #13131c; }
+.proj-img-wrap {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.proj-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.proj-no-img { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); }
+.proj-title { font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--white); line-height: 1.6; }
+.proj-desc { font-size: 18px; color: var(--dim); line-height: 1.5; flex: 1; }
+.proj-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.proj-tag { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--purple); border: 1px solid rgba(168,85,247,0.25); padding: 3px 7px; }
+.proj-link { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--cyan); text-decoration: none; align-self: flex-start; padding: 6px 10px; border: 1px solid rgba(34,211,238,0.2); transition: all 0.15s; margin-top: 4px; }
+.proj-link:hover { background: rgba(34,211,238,0.08); border-color: var(--cyan); }
+.empty-projects { grid-column: 1/-1; text-align: center; color: var(--dim); font-size: 18px; padding: 60px 0; border: 1px dashed var(--border); }
+.empty-projects span { display: block; font-family: 'Press Start 2P', monospace; font-size: 8px; margin-bottom: 12px; }
+
+/* loading spinner */
+.loading-wrap { grid-column: 1/-1; text-align: center; padding: 60px 0; }
+.loading-text { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); animation: blink 1s step-end infinite; }
+
+/* SKILLS */
+.skills-wrap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.skill-group-title { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--cyan); margin-bottom: 20px; letter-spacing: 1px; }
+.skill-item { margin-bottom: 16px; }
+.skill-name { font-size: 19px; color: var(--text); margin-bottom: 5px; }
+.skill-bar { height: 4px; background: var(--border); }
+.skill-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--cyan)); width: 0; transition: width 1s ease; }
+
+/* CONTACT */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.contact-desc { font-size: 20px; color: var(--dim); line-height: 1.7; }
+.contact-desc span { color: var(--text); }
+.contact-links { display: flex; flex-direction: column; }
+.contact-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); text-decoration: none; transition: all 0.15s; }
+.contact-row:last-child { border-bottom: none; }
+.contact-row:hover .contact-val { color: var(--cyan); }
+.contact-key { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--purple); min-width: 90px; }
+.contact-val { font-size: 19px; color: var(--dim); }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 28px 32px; max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.foot-logo { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--white); }
+.foot-logo em { font-style: normal; color: var(--purple); }
+.foot-copy { font-size: 17px; color: var(--dim); margin-top: 4px; }
+.foot-admin { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--dim); text-decoration: none; padding: 8px 12px; border: 1px solid var(--border); transition: all 0.15s; }
+.foot-admin:hover { color: var(--purple); border-color: rgba(168,85,247,0.3); }
+
+/* FADE */
+.fade { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fade.in { opacity: 1; transform: translateY(0); }
+
+/* ═══════════════ ADMIN ═══════════════ */
+#admin-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.88); backdrop-filter: blur(10px); overflow-y: auto; }
+#admin-overlay.open { display: block; }
+.admin-wrap { max-width: 720px; margin: 40px auto; padding: 0 20px 60px; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+.admin-title { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--white); }
+.admin-title span { color: var(--purple); }
+.admin-close { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); background: none; border: 1px solid var(--border); padding: 8px 14px; cursor: pointer; transition: all 0.15s; }
+.admin-close:hover { color: var(--white); border-color: var(--dim); }
+
+#admin-login { text-align: center; padding: 40px 0; }
+.login-label { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); margin-bottom: 20px; letter-spacing: 1px; }
+.login-input { background: var(--surface); border: 1px solid var(--border); color: var(--white); font-family: 'VT323', monospace; font-size: 22px; padding: 12px 16px; width: 280px; outline: none; display: block; margin: 0 auto 16px; transition: border-color 0.15s; }
+.login-input:focus { border-color: var(--purple); }
+.login-btn { font-family: 'Press Start 2P', monospace; font-size: 8px; background: var(--purple); color: #fff; border: none; padding: 12px 24px; cursor: pointer; transition: background 0.15s; }
+.login-btn:hover { background: #9333ea; }
+.login-err { font-size: 17px; color: #f87171; margin-top: 10px; min-height: 22px; }
+
+#admin-main { display: none; }
+#admin-main.show { display: block; }
+.admin-sec-title { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); letter-spacing: 1px; margin-bottom: 20px; }
+.admin-sec-title span { color: var(--cyan); }
+
+.add-form { background: var(--surface); border: 1px solid var(--border); padding: 28px; margin-bottom: 36px; }
+.form-row { margin-bottom: 18px; }
+.form-label { font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--dim); display: block; margin-bottom: 8px; letter-spacing: 1px; }
+.form-input, .form-textarea { background: var(--bg); border: 1px solid var(--border); color: var(--white); font-family: 'VT323', monospace; font-size: 20px; padding: 10px 14px; width: 100%; outline: none; transition: border-color 0.15s; }
+.form-input:focus, .form-textarea:focus { border-color: var(--purple); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.img-upload-area { border: 1px dashed var(--border); padding: 28px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--bg); }
+.img-upload-area:hover { border-color: var(--purple); }
+.upload-label { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--dim); margin-bottom: 6px; }
+.upload-hint { font-size: 17px; color: var(--dim); }
+.img-preview { width: 100%; max-height: 180px; object-fit: cover; border: 1px solid var(--border); display: none; margin-top: 12px; }
+
+.add-btn { font-family: 'Press Start 2P', monospace; font-size: 8px; background: var(--purple); color: #fff; border: none; padding: 13px 22px; cursor: pointer; transition: background 0.15s; margin-top: 8px; }
+.add-btn:hover { background: #9333ea; }
+.add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.admin-proj-list { display: flex; flex-direction: column; gap: 2px; }
+.admin-proj-item { background: var(--surface); border: 1px solid var(--border); padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
+.admin-proj-thumb { width: 72px; height: 48px; object-fit: cover; border: 1px solid var(--border); background: var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.admin-proj-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-proj-info { flex: 1; min-width: 0; }
+.admin-proj-name { font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--white); margin-bottom: 4px; }
+.admin-proj-url { font-size: 17px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-del-btn { font-family: 'Press Start 2P', monospace; font-size: 7px; color: #f87171; background: none; border: 1px solid rgba(248,113,113,0.2); padding: 6px 10px; cursor: pointer; transition: all 0.15s; flex-shrink: 0; }
+.admin-del-btn:hover { background: rgba(248,113,113,0.08); border-color: #f87171; }
+.admin-empty { text-align: center; color: var(--dim); font-size: 18px; padding: 28px; border: 1px dashed var(--border); }
+
+/* status toast */
+#toast { position: fixed; bottom: 32px; right: 32px; z-index: 9999; font-family: 'Press Start 2P', monospace; font-size: 8px; padding: 12px 18px; border: 1px solid; opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateY(0); }
+#toast.ok { color: var(--cyan); border-color: rgba(34,211,238,0.4); background: rgba(34,211,238,0.08); }
+#toast.err { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.08); }
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  main { padding: 90px 20px 60px; }
+  .header-wrap { padding: 14px 20px; }
+  nav { display: none; }
+  #projects-list { grid-template-columns: 1fr; }
+  .skills-wrap { grid-template-columns: 1fr; gap: 28px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 32px; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  footer { padding: 20px; }
+  .about-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<header>
+  <div class="header-wrap">
+    <a href="#hero" class="logo">partynka<em>.dev</em><span class="logo-blink">█</span></a>
+    <nav>
+      <a href="#about">ОБО МНЕ</a>
+      <a href="#projects">ПРОЕКТЫ</a>
+      <a href="#skills">НАВЫКИ</a>
+      <a href="#contact">КОНТАКТ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section id="hero">
+    <div class="hero-label fade">&gt; ДОСТУПЕН ДЛЯ РАБОТЫ <span>●</span></div>
+    <h1 class="hero-name fade">ПРИВЕТ,<br>Я <em>ПАРТИНКА</em></h1>
+    <p class="hero-sub fade">
+      Фулстек разработчик. Делаю <span>быстрые, чистые</span><br>
+      веб-приложения — от интерфейса до сервера.
+    </p>
+    <div class="hero-links fade">
+      <a href="#projects" class="btn">ПОСМОТРЕТЬ ПРОЕКТЫ ▶</a>
+      <a href="#contact" class="btn btn-ghost">НАПИСАТЬ МНЕ</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-label fade">// <span>01</span> — ОБО МНЕ</div>
+    <div class="about-grid fade" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;">
+      <div>
+        <p style="font-size:20px;color:var(--dim);line-height:1.8;margin-bottom:16px;">
+          Пишу код несколько лет. Начинал с простых сайтов, сейчас строю полноценные продукты — фронтенд, бэкенд, деплой.
+        </p>
+        <p style="font-size:20px;color:var(--dim);line-height:1.8;">
+          Люблю чистый код, минималистичный дизайн и проекты, которые решают настоящие задачи.
+        </p>
+      </div>
+      <div style="border:1px solid var(--border);padding:24px;">
+        <div style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--dim);margin-bottom:16px;letter-spacing:1px;">// СТАТИСТИКА</div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:18px;">
+          <span style="color:var(--dim)">опыт</span><span style="color:var(--cyan)">5+ лет</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:18px;">
+          <span style="color:var(--dim)">проектов</span><span style="color:var(--purple)">30+</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:18px;">
+          <span style="color:var(--dim)">стек</span><span style="color:var(--text)">React · Node · SQL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-label fade">// <span>02</span> — ПРОЕКТЫ</div>
+    <div id="projects-list" class="fade">
+      <div class="loading-wrap"><div class="loading-text">// ЗАГРУЗКА...</div></div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-label fade">// <span>03</span> — НАВЫКИ</div>
+    <div class="skills-wrap fade">
+      <div>
+        <div class="skill-group-title">[ ФРОНТЕНД ]</div>
+        <div class="skill-item"><div class="skill-name">React / Next.js</div><div class="skill-bar"><div class="skill-fill" data-w="95"></div></div></div>
+        <div class="skill-item"><div class="skill-name">TypeScript</div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+        <div class="skill-item"><div class="skill-name">CSS / Animation</div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
+        <div class="skill-item"><div class="skill-name">Vue.js</div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
+      </div>
+      <div>
+        <div class="skill-group-title">[ БЭКЕНД ]</div>
+        <div class="skill-item"><div class="skill-name">Node.js / Express</div><div class="skill-bar"><div class="skill-fill" data-w="92"></div></div></div>
+        <div class="skill-item"><div class="skill-name">PostgreSQL</div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+        <div class="skill-item"><div class="skill-name">Python / FastAPI</div><div class="skill-bar"><div class="skill-fill" data-w="78"></div></div></div>
+        <div class="skill-item"><div class="skill-name">Redis</div><div class="skill-bar"><div class="skill-fill" data-w="80"></div></div></div>
+      </div>
+      <div>
+        <div class="skill-group-title">[ ИНСТРУМЕНТЫ ]</div>
+        <div class="skill-item"><div class="skill-name">Docker / K8s</div><div class="skill-bar"><div class="skill-fill" data-w="82"></div></div></div>
+        <div class="skill-item"><div class="skill-name">Git / CI/CD</div><div class="skill-bar"><div class="skill-fill" data-w="95"></div></div></div>
+        <div class="skill-item"><div class="skill-name">AWS / GCP</div><div class="skill-bar"><div class="skill-fill" data-w="78"></div></div></div>
+        <div class="skill-item"><div class="skill-name">Linux / Bash</div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="sec-label fade">// <span>04</span> — КОНТАКТ</div>
+    <div class="contact-grid fade">
+      <div class="contact-desc">
+        Есть проект или идея?<br><br>
+        <span>Пишите — отвечу быстро.</span>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:hey@partynka.dev" class="contact-row">
+          <span class="contact-key">EMAIL</span>
+          <span class="contact-val">hey@partynka.dev</span>
+        </a>
+        <a href="https://github.com" target="_blank" class="contact-row">
+          <span class="contact-key">GITHUB</span>
+          <span class="contact-val">@partynka</span>
+        </a>
+        <a href="https://t.me" target="_blank" class="contact-row">
+          <span class="contact-key">TELEGRAM</span>
+          <span class="contact-val">@partynka_dev</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div>
+    <div class="foot-logo">partynka<em>.dev</em></div>
+    <div class="foot-copy">// все права защищены 2025_</div>
+  </div>
+  <a href="#" class="foot-admin" onclick="openAdmin(event)">[ АДМИН ]</a>
+</footer>
+
+<!-- ═══════════ ADMIN OVERLAY ═══════════ -->
+<div id="admin-overlay">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div class="admin-title">// <span>АДМИН</span>_ПАНЕЛЬ</div>
+      <button class="admin-close" onclick="closeAdmin()">✕ ЗАКРЫТЬ</button>
+    </div>
+
+    <div id="admin-login">
+      <div class="login-label">ВВЕДИТЕ ПАРОЛЬ</div>
+      <input class="login-input" type="password" id="admin-pass" placeholder="пароль..."
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="login-btn" onclick="doLogin()">ВОЙТИ ▶</button>
+      <div class="login-err" id="login-err"></div>
+    </div>
+
+    <div id="admin-main">
+      <div class="admin-sec-title">// <span>ДОБАВИТЬ</span> ПРОЕКТ</div>
+      <div class="add-form">
+        <div class="form-row">
+          <label class="form-label">НАЗВАНИЕ ПРОЕКТА</label>
+          <input class="form-input" id="f-title" type="text" placeholder="Название...">
+        </div>
+        <div class="form-row">
+          <label class="form-label">ОПИСАНИЕ</label>
+          <textarea class="form-textarea" id="f-desc" placeholder="Краткое описание проекта..."></textarea>
+        </div>
+        <div class="form-row">
+          <label class="form-label">ФОТО ПРОЕКТА</label>
+          <div class="img-upload-area" onclick="document.getElementById('f-img').click()">
+            <input type="file" id="f-img" accept="image/*" style="display:none" onchange="previewImg(event)">
+            <div class="upload-label">[ ↑ ВЫБРАТЬ ФОТО ]</div>
+            <div class="upload-hint">PNG · JPG · WEBP</div>
+          </div>
+          <img class="img-preview" id="img-prev" alt="превью">
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">ССЫЛКА НА ПРОЕКТ</label>
+            <input class="form-input" id="f-url" type="url" placeholder="https://...">
+          </div>
+          <div>
+            <label class="form-label">ТЕХНОЛОГИИ</label>
+            <input class="form-input" id="f-tags" type="text" placeholder="React, Node, SQL">
+          </div>
+        </div>
+        <button class="add-btn" id="add-btn" onclick="addProject()">+ ДОБАВИТЬ ПРОЕКТ</button>
+      </div>
+
+      <div class="admin-sec-title">// <span>МОИ</span> ПРОЕКТЫ</div>
+      <div id="admin-proj-list" class="admin-proj-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════╗
+// ║         НАСТРОЙКИ SUPABASE               ║
+// ╚══════════════════════════════════════════╝
+const SUPABASE_URL  = 'https://naaxgeijkokqnegednpu.supabase.co';   // ← замени
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5hYXhnZWlqa29rcW5lZ2VkbnB1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3MTk1NzIsImV4cCI6MjA4ODI5NTU3Mn0.bjBKcZON9nwiJytFMGjSGo1pOeladEidOnxMSOcSeeo'; // ← замени
+
+// ╔══════════════════════════════════════════╗
+// ║         ПАРОЛЬ АДМИНКИ                   ║
+// ╚══════════════════════════════════════════╝
+const ADMIN_PASS = 'partynka2025'; // ← можешь сменить
+
+// ── init supabase ──
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── helpers ──
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
+}
+
+// ══════════════════════════════════════════
+//  LOAD — читаем проекты из Supabase
+// ══════════════════════════════════════════
+async function load() {
+  const list = document.getElementById('projects-list');
+  list.innerHTML = `<div class="loading-wrap"><div class="loading-text">// ЗАГРУЗКА...</div></div>`;
+
+  const { data, error } = await db
+    .from('projects')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.innerHTML = `<div class="empty-projects"><span>// ОШИБКА</span>${esc(error.message)}</div>`;
+    return;
+  }
+
+  renderPublic(data);
+}
+
+// ══════════════════════════════════════════
+//  RENDER PUBLIC
+// ══════════════════════════════════════════
+function renderPublic(rows) {
+  const list = document.getElementById('projects-list');
+  if (!rows || !rows.length) {
+    list.innerHTML = `<div class="empty-projects"><span>// НЕТ ПРОЕКТОВ</span>добавьте проекты через админ-панель</div>`;
+    return;
+  }
+  list.innerHTML = rows.map(p => `
+    <div class="proj-card">
+      <div class="proj-img-wrap">
+        ${p.img
+          ? `<img src="${esc(p.img)}" alt="${esc(p.title)}">`
+          : `<div class="proj-no-img">НЕТ ФОТО</div>`}
+      </div>
+      <div class="proj-title">${esc(p.title)}</div>
+      ${p.description ? `<div class="proj-desc">${esc(p.description)}</div>` : ''}
+      ${p.tags ? `<div class="proj-tags">${p.tags.split(',').map(t=>`<span class="proj-tag">${esc(t.trim())}</span>`).join('')}</div>` : ''}
+      ${p.url ? `<a class="proj-link" href="${esc(p.url)}" target="_blank" rel="noopener">СМОТРЕТЬ →</a>` : ''}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+//  ADD PROJECT — вставляем в Supabase
+// ══════════════════════════════════════════
+let pendingImg = null;
+
+function previewImg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    pendingImg = ev.target.result;
+    const p = document.getElementById('img-prev');
+    p.src = pendingImg;
+    p.style.display = 'block';
+  };
+  r.readAsDataURL(file);
+}
+
+async function addProject() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { toast('// введите название', 'err'); return; }
+
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true;
+  btn.textContent = '// СОХРАНЕНИЕ...';
+
+  const { error } = await db.from('projects').insert({
+    title,
+    description : document.getElementById('f-desc').value.trim() || null,
+    url         : document.getElementById('f-url').value.trim()   || null,
+    tags        : document.getElementById('f-tags').value.trim()  || null,
+    img         : pendingImg || null,
+  });
+
+  btn.disabled = false;
+  btn.textContent = '+ ДОБАВИТЬ ПРОЕКТ';
+
+  if (error) {
+    toast('// ошибка: ' + error.message, 'err');
+    return;
+  }
+
+  toast('// проект добавлен ✓');
+  // сброс формы
+  ['f-title','f-desc','f-url','f-tags'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-img').value = '';
+  const p = document.getElementById('img-prev');
+  p.src = ''; p.style.display = 'none';
+  pendingImg = null;
+
+  await load();
+  await renderAdminList();
+}
+
+// ══════════════════════════════════════════
+//  DELETE — удаляем из Supabase
+// ══════════════════════════════════════════
+async function del(id) {
+  if (!confirm('Удалить проект?')) return;
+
+  const { error } = await db.from('projects').delete().eq('id', id);
+  if (error) { toast('// ошибка удаления', 'err'); return; }
+
+  toast('// удалено ✓');
+  await load();
+  await renderAdminList();
+}
+
+// ══════════════════════════════════════════
+//  ADMIN LIST
+// ══════════════════════════════════════════
+async function renderAdminList() {
+  const el = document.getElementById('admin-proj-list');
+  el.innerHTML = `<div class="admin-empty">// загрузка...</div>`;
+
+  const { data, error } = await db
+    .from('projects')
+    .select('id, title, url, img')
+    .order('created_at', { ascending: false });
+
+  if (error || !data || !data.length) {
+    el.innerHTML = `<div class="admin-empty">// проектов пока нет</div>`;
+    return;
+  }
+
+  el.innerHTML = data.map(p => `
+    <div class="admin-proj-item">
+      <div class="admin-proj-thumb">
+        ${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}
+      </div>
+      <div class="admin-proj-info">
+        <div class="admin-proj-name">${esc(p.title)}</div>
+        <div class="admin-proj-url">${esc(p.url || '—')}</div>
+      </div>
+      <button class="admin-del-btn" onclick="del(${p.id})">✕ УДАЛИТЬ</button>
+    </div>
+  `).join('');
+}
+
+// ── admin open/close ──
+function openAdmin(e) {
+  e && e.preventDefault();
+  document.getElementById('admin-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('login-err').textContent = '';
+}
+
+function doLogin() {
+  if (document.getElementById('admin-pass').value === ADMIN_PASS) {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-main').classList.add('show');
+    renderAdminList();
+  } else {
+    document.getElementById('login-err').textContent = '// неверный пароль';
+    document.getElementById('admin-pass').value = '';
+  }
+}
+
+document.getElementById('admin-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('admin-overlay')) closeAdmin();
+});
+
+// ── scroll fade ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+
+// ── skill bars ──
+const skillObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting)
+      e.target.querySelectorAll('.skill-fill').forEach(b => b.style.width = b.dataset.w + '%');
+  });
+}, { threshold: 0.2 });
+skillObs.observe(document.getElementById('skills'));
+document.querySelectorAll('.skill-fill').forEach(b => b.style.width = '0');
+
+// ── active nav ──
+const secs = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if(window.scrollY >= s.offsetTop - 140) cur = s.id; });
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href').slice(1) === cur));
+}, { passive: true });
+
+// ── INIT ──
+load();
+</script>
+</body>
+</html>
